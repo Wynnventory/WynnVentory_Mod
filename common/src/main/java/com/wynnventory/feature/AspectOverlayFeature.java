@@ -11,6 +11,7 @@ import com.wynnventory.gui.widget.TextWidget;
 import com.wynnventory.model.reward.RewardPoolDocument;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import net.minecraft.ChatFormatting;
@@ -19,13 +20,33 @@ import net.minecraft.network.chat.Component;
 import net.neoforged.bus.api.SubscribeEvent;
 
 public final class AspectOverlayFeature {
+    // The latest lobby init still waiting for its overlay. An earlier init must not add widgets anymore: the lobby
+    // has been rebuilt since (a resize, or closed and reopened), and the newer init adds its own.
+    private RaidLobbyScreenInitEvent pendingInit;
+
     @SubscribeEvent
     public void onScreenInit(RaidLobbyScreenInitEvent event) {
+        addOverlayWhenLoaded(event, RewardService.INSTANCE.getRaidPools());
+    }
+
+    // Visible for testing.
+    void addOverlayWhenLoaded(RaidLobbyScreenInitEvent event, CompletableFuture<List<RewardPoolDocument>> raidPools) {
+        pendingInit = event;
+
+        // The pools are normally loaded already, and the overlay is then added right away. If they are still being
+        // fetched it is added once they arrive, instead of freezing the game until then.
+        raidPools.thenAccept(pools -> Minecraft.getInstance().execute(() -> {
+            if (pendingInit != event) return;
+
+            pendingInit = null;
+            addOverlay(event, pools);
+        }));
+    }
+
+    private void addOverlay(RaidLobbyScreenInitEvent event, List<RewardPoolDocument> raidPools) {
         Map<String, GuideAspectItemStack> aspectStacks = Models.Aspect.getAllAspectInfos()
                 .map(info -> new GuideAspectItemStack(info, 1))
                 .collect(Collectors.toMap(stack -> stack.getAspectInfo().name(), Function.identity()));
-        List<RewardPoolDocument> raidPools =
-                RewardService.INSTANCE.getRaidPools().join();
 
         int startX = event.getLeftPos() + event.getImageWidth() + 30;
         int startY = event.getTopPos();
