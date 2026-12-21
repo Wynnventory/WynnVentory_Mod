@@ -23,7 +23,7 @@ profile:
 #    paths:
 #      - <path/where/not/run/inspection>
 
-projectJDK: "21"
+projectJDK: "25"
 
 bootstrap: chmod +x gradlew && ./gradlew classes --no-daemon
 
