@@ -60,6 +60,6 @@ public final class ChatUtils {
         Minecraft mc = Minecraft.getInstance();
 
         if (mc.player == null) return;
-        mc.player.displayClientMessage(component, false);
+        mc.player.sendSystemMessage(component);
     }
 }

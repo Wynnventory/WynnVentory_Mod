@@ -6,7 +6,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 
 public record Container(AbstractContainerScreen<?> screen, int containerId, String title) {
     public static Container current() {
-        Screen screen = Minecraft.getInstance().screen;
+        Screen screen = Minecraft.getInstance().gui.screen();
         if (!(screen instanceof AbstractContainerScreen<?> containerScreen)) {
             return null;
         }

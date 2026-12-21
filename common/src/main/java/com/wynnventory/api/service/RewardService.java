@@ -108,17 +108,19 @@ public enum RewardService {
     }
 
     public CompletableFuture<List<RewardPoolDocument>> getRaidPools() {
-        return getAllPools().thenApply(pools -> pools.stream()
-                .filter(doc ->
-                        doc.getRewardPool() != null && doc.getRewardPool().getType() == RewardType.RAID)
-                .toList());
+        return getAllPools()
+                .thenApply(pools -> pools.stream()
+                        .filter(doc -> doc.getRewardPool() != null
+                                && doc.getRewardPool().getType() == RewardType.RAID)
+                        .toList());
     }
 
     public CompletableFuture<List<RewardPoolDocument>> getLootrunPools() {
-        return getAllPools().thenApply(pools -> pools.stream()
-                .filter(doc ->
-                        doc.getRewardPool() != null && doc.getRewardPool().getType() == RewardType.LOOTRUN)
-                .toList());
+        return getAllPools()
+                .thenApply(pools -> pools.stream()
+                        .filter(doc -> doc.getRewardPool() != null
+                                && doc.getRewardPool().getType() == RewardType.LOOTRUN)
+                        .toList());
     }
 
     public CompletableFuture<Void> reloadAllPools() {
@@ -142,7 +144,6 @@ public enum RewardService {
             case GearTier.LEGENDARY -> 5;
             case GearTier.RARE -> 4;
             case GearTier.UNIQUE -> 3;
-            case GearTier.SET -> 2;
             case GearTier.NORMAL -> 1;
             default -> 0;
         };

@@ -39,6 +39,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextColor;
 import net.minecraft.world.item.ItemStack;
 
 public class ItemStackUtils {
@@ -123,7 +124,7 @@ public class ItemStackUtils {
     private static Style getWynnItemNameStyle(ItemStack stack) {
         return switch (getWynnItem(stack)) {
             case GearTierItemProperty gearTierItem ->
-                Style.EMPTY.withColor(gearTierItem.getGearTier().getChatFormatting());
+                Style.EMPTY.withColor(gearTierItem.getGearTier().getTextColor());
             case PowderItem powderItem ->
                 Style.EMPTY.withColor(powderItem.getPowderProfile().element().getLightColor());
             case RuneItem runeItem ->
@@ -174,9 +175,9 @@ public class ItemStackUtils {
         return StringUtils.toCamelCase(item.getName());
     }
 
-    public static ChatFormatting getRarityChatFormattingByName(String rarity) {
+    public static TextColor getRarityColorByName(String rarity) {
         return Optional.ofNullable(GearTier.fromString(rarity))
-                .map(GearTier::getChatFormatting)
-                .orElse(ChatFormatting.WHITE);
+                .map(GearTier::getTextColor)
+                .orElse(TextColor.WHITE);
     }
 }

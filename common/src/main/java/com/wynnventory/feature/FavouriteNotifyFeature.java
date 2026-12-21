@@ -16,6 +16,7 @@ import java.util.Set;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextColor;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 
@@ -54,7 +55,7 @@ public class FavouriteNotifyFeature {
                 result.add(new FavouriteMatch(
                         item.getName(),
                         document.getRewardPool(),
-                        ItemStackUtils.getRarityChatFormattingByName(item.getRarity())));
+                        ItemStackUtils.getRarityColorByName(item.getRarity())));
             }
         }
 
@@ -70,8 +71,10 @@ public class FavouriteNotifyFeature {
             FavouriteMatch match = matches.get(i);
             showToast(
                     "feature.wynnventory.favouriteNotifier.favouriteFound.title",
-                    Component.literal(match.rarityColor() + match.itemName() + ChatFormatting.WHITE + " in "
-                            + match.pool.getShortName()));
+                    Component.literal(match.itemName())
+                            .withColor(match.rarityColor())
+                            .append(Component.literal(" in " + match.pool.getShortName())
+                                    .withStyle(ChatFormatting.WHITE)));
         }
 
         int remaining = total - shown;
@@ -82,10 +85,13 @@ public class FavouriteNotifyFeature {
     }
 
     private static void showToast(String title, Component desc) {
-        McUtils.mc().execute(() -> McUtils.mc()
-                .getToastManager()
-                .addToast(new SystemToast(new SystemToast.SystemToastId(5000), Component.translatable(title), desc)));
+        McUtils.mc()
+                .execute(() -> McUtils.mc()
+                        .gui
+                        .toastManager()
+                        .addToast(new SystemToast(
+                                new SystemToast.SystemToastId(5000), Component.translatable(title), desc)));
     }
 
-    private record FavouriteMatch(String itemName, RewardPool pool, ChatFormatting rarityColor) {}
+    private record FavouriteMatch(String itemName, RewardPool pool, TextColor rarityColor) {}
 }
