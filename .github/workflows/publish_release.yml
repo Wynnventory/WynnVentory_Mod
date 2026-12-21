@@ -94,10 +94,10 @@ jobs:
         with:
           name: mutated-gradle-properties
 
-      - name: Set up JDK 21
+      - name: Set up JDK 25
         uses: actions/setup-java@v4
         with:
-          java-version: "21"
+          java-version: "25"
           distribution: "temurin"
 
       - name: Setup Gradle
@@ -118,8 +118,8 @@ jobs:
           echo "mc_version=$mc_version" >> "$GITHUB_OUTPUT"
 
           # Find the main jar (excluding sources and shadow/dev jars)
-          fabric_path=$(find fabric/build/libs/ -name "wynnventory-*.jar" ! -name "*-sources.jar" ! -name "*-dev-shadow.jar" | head -n 1)
-          neoforge_path=$(find neoforge/build/libs/ -name "wynnventory-*.jar" ! -name "*-sources.jar" ! -name "*-dev-shadow.jar" | head -n 1)
+          fabric_path=$(find fabric/build/libs/ -name "wynnventory-*.jar" ! -name "*-sources.jar" ! -name "*-dev-shadow.jar" ! -name "*-raw.jar" | head -n 1)
+          neoforge_path=$(find neoforge/build/libs/ -name "wynnventory-*.jar" ! -name "*-sources.jar" ! -name "*-dev-shadow.jar" ! -name "*-raw.jar" | head -n 1)
 
           # Extract just the filename from the path
           fabric_jar=$(basename "$fabric_path")
@@ -211,7 +211,7 @@ jobs:
           loaders: |
             fabric
 
-          java: 21
+          java: 25
 
           version-type: release
 
@@ -250,6 +250,6 @@ jobs:
           loaders: |
             neoforge
 
-          java: 21
+          java: 25
 
           version-type: release

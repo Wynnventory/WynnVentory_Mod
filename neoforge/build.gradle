@@ -26,6 +26,17 @@ configurations {
         canBeResolved = true
         canBeConsumed = false
     }
+
+    apiElements {
+        outgoing.artifacts.clear()
+        outgoing.variants.clear()
+        outgoing.artifact(tasks.named("shadowJar"))
+    }
+    runtimeElements {
+        outgoing.artifacts.clear()
+        outgoing.variants.clear()
+        outgoing.artifact(tasks.named("shadowJar"))
+    }
 }
 
 repositories {
@@ -34,11 +45,11 @@ repositories {
 
 dependencies {
     neoForge "net.neoforged:neoforge:$neoforge_loader_version"
-    modRuntimeOnly "me.djtheredstoner:DevAuth-neoforge:${devauth_version}"
+    runtimeOnly "me.djtheredstoner:DevAuth-neoforge:${devauth_version}"
 
-    modImplementation("maven.modrinth:wynntils:v${project.wynntils_version}-neoforge")
+    implementation("maven.modrinth:wynntils:v${project.wynntils_version}-neoforge")
 
-    common(project(path: ':common', configuration: 'namedElements')) { transitive = false }
+    common(project(':common')) { transitive = false }
     shadowBundle project(path: ':common', configuration: 'transformProductionNeoForge')
 
     runtimeOnly("com.fasterxml.jackson.core:jackson-databind:${jackson_version}")
@@ -65,14 +76,17 @@ processResources {
     }
 }
 
+jar {
+    archiveClassifier = 'raw'
+}
+
 shadowJar {
+    dependsOn jar
     configurations = [
         project.configurations.shadowBundle
     ]
 
-    archiveClassifier = 'dev-shadow'
-}
-
-remapJar {
-    inputFile.set shadowJar.archiveFile
+    mainSpec.sourcePaths.clear()
+    from(zipTree(jar.archiveFile))
+    archiveClassifier = null
 }

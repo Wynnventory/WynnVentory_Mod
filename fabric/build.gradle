@@ -28,6 +28,17 @@ configurations {
         canBeResolved = true
         canBeConsumed = false
     }
+
+    apiElements {
+        outgoing.artifacts.clear()
+        outgoing.variants.clear()
+        outgoing.artifact(tasks.named("shadowJar"))
+    }
+    runtimeElements {
+        outgoing.artifacts.clear()
+        outgoing.variants.clear()
+        outgoing.artifact(tasks.named("shadowJar"))
+    }
 }
 
 repositories {
@@ -37,14 +48,14 @@ repositories {
 }
 
 dependencies {
-    modImplementation("net.fabricmc:fabric-loader:$fabric_loader_version")
-    modImplementation("maven.modrinth:wynntils:v${project.wynntils_version}-fabric")
+    implementation("net.fabricmc:fabric-loader:$fabric_loader_version")
+    implementation("maven.modrinth:wynntils:v${project.wynntils_version}")
 
-    modRuntimeOnly(fabricApi.module("fabric-api-base", fabric_api_version))
-    modRuntimeOnly(fabricApi.module("fabric-resource-loader-v1", fabric_api_version))
-    modRuntimeOnly("me.djtheredstoner:DevAuth-fabric:${devauth_version}")
+    runtimeOnly(fabricApi.module("fabric-api-base", fabric_api_version))
+    runtimeOnly(fabricApi.module("fabric-resource-loader-v1", fabric_api_version))
+    runtimeOnly("me.djtheredstoner:DevAuth-fabric:${devauth_version}")
 
-    modCompileOnly("com.terraformersmc:modmenu:${modmenu_version}")
+    compileOnly("com.terraformersmc:modmenu:${modmenu_version}")
 
     shadowCommon(project(path: ":common", configuration: "transformProductionFabric")) { transitive false }
 
@@ -57,10 +68,10 @@ dependencies {
     shadowImplementation("com.fasterxml.jackson.datatype:jackson-datatype-jdk8:${jackson_version}")
     shadowImplementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310:${jackson_version}")
 
-    common(project(path: ':common', configuration: 'namedElements')) { transitive = false }
+    common(project(':common')) { transitive = false }
     shadowBundle project(path: ':common', configuration: 'transformProductionFabric')
 
-    testImplementation(project(path: ':common', configuration: 'namedElements')) { transitive = false }
+    testImplementation(project(':common')) { transitive = false }
     testImplementation platform('org.junit:junit-bom:5.10.1')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
@@ -85,15 +96,18 @@ processResources {
     }
 }
 
+jar {
+    archiveClassifier = 'raw'
+}
+
 shadowJar {
+    dependsOn jar
     configurations = [
         project.configurations.shadowCommon,
         project.configurations.shadowImplementation
     ]
 
-    archiveClassifier = 'dev-shadow'
-}
-
-remapJar {
-    inputFile.set shadowJar.archiveFile
+    mainSpec.sourcePaths.clear()
+    from(zipTree(jar.archiveFile))
+    archiveClassifier = null
 }
