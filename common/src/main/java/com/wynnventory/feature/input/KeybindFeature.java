@@ -15,6 +15,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.client.gui.screens.Screen;
 import net.neoforged.bus.api.SubscribeEvent;
 
 public final class KeybindFeature {
@@ -23,8 +24,9 @@ public final class KeybindFeature {
     @SubscribeEvent
     public void onClientTick(ClientTickEvent event) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.screen instanceof ChatScreen) return;
-        if (mc.screen != null && mc.screen.getFocused() instanceof EditBox) return;
+        Screen screen = mc.gui.screen();
+        if (screen instanceof ChatScreen) return;
+        if (screen != null && screen.getFocused() instanceof EditBox) return;
 
         for (Map.Entry<Keybinds, KeyMapping> entry : KeybindFeature.all()) {
             while (entry.getValue().consumeClick()) {
@@ -53,7 +55,7 @@ public final class KeybindFeature {
             if (containsTranslationKey(list, def.translationKey)) continue;
 
             KeyMapping mapping = new KeyMapping(
-                    def.translationKey, InputConstants.Type.KEYSYM, def.defaultKey, Keybinds.ROOT_CATEGORY);
+                    def.translationKey, InputConstants.Type.KEYBOARD, def.defaultKey, Keybinds.ROOT_CATEGORY);
 
             list.add(mapping);
             mappings.put(def, mapping);
