@@ -10,7 +10,7 @@ import com.wynnventory.events.CommandAddedEvent;
 import com.wynnventory.events.CommandSentEvent;
 import com.wynnventory.util.ChatUtils;
 import net.minecraft.client.Minecraft;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.neoforged.bus.api.SubscribeEvent;
 
 public final class CommandFeature {
@@ -28,7 +28,7 @@ public final class CommandFeature {
         onCommandsRebuilt(event.getRoot());
     }
 
-    private static void onCommandsRebuilt(RootCommandNode<SharedSuggestionProvider> root) {
+    private static void onCommandsRebuilt(RootCommandNode<SuggestionContext> root) {
         WynnventoryCommands.registerSuggestions(root);
     }
 

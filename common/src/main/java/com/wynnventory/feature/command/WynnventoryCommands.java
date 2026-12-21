@@ -8,7 +8,7 @@ import com.mojang.brigadier.tree.RootCommandNode;
 import com.wynnventory.feature.crowdsource.QueueScheduler;
 import com.wynnventory.util.ChatUtils;
 import net.minecraft.client.Minecraft;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 
 public final class WynnventoryCommands {
@@ -27,8 +27,8 @@ public final class WynnventoryCommands {
         dispatcher.register(root);
     }
 
-    public static void registerSuggestions(RootCommandNode<SharedSuggestionProvider> root) {
-        LiteralCommandNode<SharedSuggestionProvider> node = literalSuggestion(PREFIX)
+    public static void registerSuggestions(RootCommandNode<SuggestionContext> root) {
+        LiteralCommandNode<SuggestionContext> node = literalSuggestion(PREFIX)
                 .then(literalSuggestion("send").executes(ctx -> 1))
                 .build();
 
@@ -44,7 +44,7 @@ public final class WynnventoryCommands {
         return LiteralArgumentBuilder.literal(name);
     }
 
-    private static LiteralArgumentBuilder<SharedSuggestionProvider> literalSuggestion(String name) {
+    private static LiteralArgumentBuilder<SuggestionContext> literalSuggestion(String name) {
         return LiteralArgumentBuilder.literal(name);
     }
 

@@ -1,7 +1,9 @@
 {
   "client": [
     "AbstractContainerScreenMixin",
+    "ClientCommonPacketListenerImplMixin",
     "ClientPacketListenerMixin",
+    "CommandBoxAccessor",
     "MinecraftMixin",
     "OptionsAccessor",
     "OptionsMixin",

@@ -1,11 +1,8 @@
 package com.wynnventory.mixin;
 
-import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.tree.RootCommandNode;
 import com.wynntils.models.containers.type.ContainerBounds;
 import com.wynntils.utils.mc.McUtils;
 import com.wynnventory.core.WynnventoryMod;
-import com.wynnventory.events.CommandAddedEvent;
 import com.wynnventory.events.CommandSentEvent;
 import com.wynnventory.events.RaidLobbyPopulatedEvent;
 import com.wynnventory.events.RewardPreviewOpenedEvent;
@@ -21,10 +18,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientCommonPacketListenerImpl;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.CommonListenerCookie;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.Connection;
-import net.minecraft.network.protocol.game.ClientboundCommandsPacket;
 import net.minecraft.network.protocol.game.ClientboundContainerSetContentPacket;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import net.minecraft.world.flag.FeatureFlagSet;
@@ -39,9 +34,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ClientPacketListener.class)
 public abstract class ClientPacketListenerMixin extends ClientCommonPacketListenerImpl {
-    @Shadow
-    private CommandDispatcher<SharedSuggestionProvider> commands;
-
     @Shadow
     @Final
     private RegistryAccess.Frozen registryAccess;
@@ -117,16 +109,5 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
         WynnventoryMod.postEvent(event);
 
         if (event.isCanceled()) ci.cancel();
-    }
-
-    @Inject(
-            method = "handleCommands(Lnet/minecraft/network/protocol/game/ClientboundCommandsPacket;)V",
-            at = @At("RETURN"))
-    private void handleCommands(ClientboundCommandsPacket packet, CallbackInfo ci) {
-        if (!isRenderThread()) return;
-
-        RootCommandNode<SharedSuggestionProvider> root = this.commands.getRoot();
-
-        WynnventoryMod.postEvent(new CommandAddedEvent(root));
     }
 }
