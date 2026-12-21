@@ -28,7 +28,7 @@ public class TooltipSettingsTab implements SettingsTab {
 
     private void refresh() {
         if (screen != null) {
-            Minecraft.getInstance().setScreen(new SettingsScreen(screen.getParent()));
+            Minecraft.getInstance().gui.setScreen(new SettingsScreen(screen.getParent()));
         }
     }
 

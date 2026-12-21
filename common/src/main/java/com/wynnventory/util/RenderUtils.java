@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
 import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
@@ -87,7 +87,7 @@ public abstract class RenderUtils {
     }
 
     public static void drawTooltip(
-            GuiGraphics guiGraphics,
+            GuiGraphicsExtractor guiGraphics,
             int mouseX,
             int mouseY,
             List<Component> vanillaLines,
@@ -102,7 +102,7 @@ public abstract class RenderUtils {
         float scale = RenderUtils.getScaleFactor(customComponents);
         guiGraphics.pose().pushMatrix();
         guiGraphics.pose().scale(scale, scale);
-        guiGraphics.renderTooltip(Minecraft.getInstance().font, customComponents, mouseX, mouseY, fixed, null);
+        guiGraphics.tooltip(Minecraft.getInstance().font, customComponents, mouseX, mouseY, fixed, null, 0);
         guiGraphics.pose().popMatrix();
     }
 

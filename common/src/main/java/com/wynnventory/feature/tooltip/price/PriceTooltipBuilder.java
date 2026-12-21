@@ -23,6 +23,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextColor;
 
 public final class PriceTooltipBuilder {
     private static final String POSITIVE_DIRECTION = "positive";
@@ -113,7 +114,7 @@ public final class PriceTooltipBuilder {
         PriceHighlightSettings colors = ModConfig.getInstance().getPriceHighlightSettings();
         String price = formatPrice(live);
 
-        int priceColor = ChatFormatting.GRAY.getColor();
+        int priceColor = TextColor.GRAY.getValue();
         if (colors.isShowColors() && live >= colors.getColorMinPrice()) {
             priceColor = colors.getHighlightColor();
         }

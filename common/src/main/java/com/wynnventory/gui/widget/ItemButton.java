@@ -1,5 +1,7 @@
 package com.wynnventory.gui.widget;
 
+import com.mojang.blaze3d.Blaze3D;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.wynntils.core.components.Services;
 import com.wynntils.core.text.StyledText;
 import com.wynntils.screens.guides.GuideItemStack;
@@ -29,12 +31,12 @@ import com.wynnventory.model.item.simple.SimpleGearItem;
 import com.wynnventory.model.item.simple.SimpleItem;
 import com.wynnventory.model.item.simple.SimpleTierItem;
 import com.wynnventory.util.HttpUtils;
+import java.net.URI;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.util.Util;
-import org.lwjgl.glfw.GLFW;
 
 public class ItemButton<T extends GuideItemStack> extends WynnventoryButton {
     private final T itemStack;
@@ -47,7 +49,7 @@ public class ItemButton<T extends GuideItemStack> extends WynnventoryButton {
     }
 
     @Override
-    public void renderContents(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    protected void extractContents(GuiGraphicsExtractor g) {
         // Colored highlight like Wynntils (scaled to our box)
         CustomColor color = getCustomColor();
         if (color != CustomColor.NONE) {
@@ -115,24 +117,26 @@ public class ItemButton<T extends GuideItemStack> extends WynnventoryButton {
         }
 
         // Ugly approach to prevent price tooltip rendering behind RewardScreen assets
-        String screenTitle = Minecraft.getInstance().screen.getTitle().getString();
+        Screen screen = Minecraft.getInstance().gui.screen();
+        String screenTitle = screen == null ? "" : screen.getTitle().getString();
         if (this.isHovered() && !screenTitle.equals(RewardScreen.CONTAINER_TITLE)) {
-            g.setTooltipForNextFrame(Minecraft.getInstance().font, itemStack, mouseX, mouseY);
+            g.setTooltipForNextFrame(Minecraft.getInstance().font, itemStack, g.mouseX(), g.mouseY());
         }
     }
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
-        if (!KeyboardUtils.isKeyDown(GLFW.GLFW_KEY_LEFT_SHIFT) && !KeyboardUtils.isKeyDown(GLFW.GLFW_KEY_RIGHT_SHIFT)) {
+        if (!KeyboardUtils.isKeyDown(InputConstants.KEY_LSHIFT)
+                && !KeyboardUtils.isKeyDown(InputConstants.KEY_RSHIFT)) {
             return false;
         }
 
         String unformattedName =
                 StyledText.fromComponent(itemStack.getHoverName()).getStringWithoutFormatting();
-        if (event.button() == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
-            Util.getPlatform().openUri("https://www.wynnventory.com/history/" + HttpUtils.encode(unformattedName));
+        if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
+            Blaze3D.openUri(URI.create("https://www.wynnventory.com/history/" + HttpUtils.encode(unformattedName)));
             return true;
-        } else if (event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+        } else if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             Services.Favorites.toggleFavorite(unformattedName);
         }
 
@@ -147,28 +151,28 @@ public class ItemButton<T extends GuideItemStack> extends WynnventoryButton {
     private CustomColor getCustomColor() {
         return switch (itemStack) {
             case GuideGearItemStack gear ->
-                CustomColor.fromChatFormatting(gear.getGearInfo().tier().getChatFormatting());
+                CustomColor.fromTextColor(gear.getGearInfo().tier().getTextColor());
             case GuideTomeItemStack tome ->
-                CustomColor.fromChatFormatting(tome.getTomeInfo().tier().getChatFormatting());
+                CustomColor.fromTextColor(tome.getTomeInfo().tier().getTextColor());
             case GuideCharmItemStack charm ->
-                CustomColor.fromChatFormatting(charm.getCharmInfo().tier().getChatFormatting());
+                CustomColor.fromTextColor(charm.getCharmInfo().tier().getTextColor());
             case GuideAspectItemStack aspect ->
-                CustomColor.fromChatFormatting(aspect.getAspectInfo().gearTier().getChatFormatting());
+                CustomColor.fromTextColor(aspect.getAspectInfo().gearTier().getTextColor());
             case GuidePowderItemStack powder ->
-                CustomColor.fromChatFormatting(powder.getElement().getLightColor());
+                CustomColor.fromTextColor(powder.getElement().getLightColor());
             case GuideAugmentItemStack augment ->
-                CustomColor.fromChatFormatting(augment.getGearTier().getChatFormatting());
+                CustomColor.fromTextColor(augment.getGearTier().getTextColor());
             case GuideWardItemStack ward -> ward.getWardType().getColor();
             default -> CustomColor.NONE;
         };
     }
 
-    private void renderText(GuiGraphics g, String text, CustomColor color, TextShadow shadow) {
+    private void renderText(GuiGraphicsExtractor g, String text, CustomColor color, TextShadow shadow) {
         renderText(g, text, color, HorizontalAlignment.LEFT, VerticalAlignment.TOP, shadow);
     }
 
     private void renderText(
-            GuiGraphics g,
+            GuiGraphicsExtractor g,
             String text,
             CustomColor color,
             HorizontalAlignment hAlign,

@@ -10,7 +10,7 @@ import com.wynnventory.gui.screen.settings.SettingsTab;
 import com.wynnventory.gui.screen.settings.TooltipSettingsTab;
 import java.io.IOException;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.options.OptionsSubScreen;
@@ -25,7 +25,7 @@ public class SettingsScreen extends OptionsSubScreen {
     }
 
     public static void open(Screen parent) {
-        Minecraft.getInstance().setScreen(create(parent));
+        Minecraft.getInstance().gui.setScreen(create(parent));
     }
 
     public static Screen create(Screen screen) {
@@ -52,10 +52,10 @@ public class SettingsScreen extends OptionsSubScreen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        super.render(graphics, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
         for (Section section : Section.values()) {
-            section.getTab().render(graphics, mouseX, mouseY, delta, 0, 0, 0, 0, 0);
+            section.getTab().render(graphics, 0, 0, 0, 0, 0);
         }
     }
 
@@ -66,7 +66,7 @@ public class SettingsScreen extends OptionsSubScreen {
         } catch (IOException e) {
             WynnventoryMod.logError("Failed to save config", e);
         }
-        this.minecraft.setScreen(this.parent);
+        this.minecraft.gui.setScreen(this.parent);
     }
 
     private enum Section {

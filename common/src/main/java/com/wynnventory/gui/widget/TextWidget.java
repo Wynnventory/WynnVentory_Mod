@@ -1,7 +1,7 @@
 package com.wynnventory.gui.widget;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
@@ -27,11 +27,11 @@ public class TextWidget extends WynnventoryButton {
     }
 
     @Override
-    public void renderContents(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+    protected void extractContents(GuiGraphicsExtractor graphics) {
         graphics.pose().pushMatrix();
         graphics.pose().translate(getX(), getY());
         graphics.pose().scale(scale, scale);
-        graphics.drawString(Minecraft.getInstance().font, text, 0, 0, color);
+        graphics.text(Minecraft.getInstance().font, text, 0, 0, color);
         graphics.pose().popMatrix();
     }
 

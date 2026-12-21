@@ -5,9 +5,10 @@ import com.wynnventory.core.config.settings.PriceHighlightSettings;
 import com.wynnventory.gui.screen.SettingsScreen;
 import com.wynnventory.util.EmeraldUtils;
 import java.util.List;
+import java.util.function.Predicate;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
@@ -79,8 +80,8 @@ public class PriceHighlightSettingsTab implements SettingsTab {
                 b -> {}));
     }
 
-    private EditBox minPriceBox;
-    private EditBox hexBox;
+    private ForwardingEditBox minPriceBox;
+    private ForwardingEditBox hexBox;
     private ColorSlider slider;
     private OptionsList listRef;
 
@@ -134,7 +135,7 @@ public class PriceHighlightSettingsTab implements SettingsTab {
     }
 
     private void setupMinPriceBox(SettingsScreen screen, AbstractWidget dummy, PriceHighlightSettings s, Minecraft mc) {
-        dummy.visible = false;
+        dummy.setVisible(false);
         dummy.active = false;
         int width = 150;
         int x = screen.width / 2 + 5;
@@ -154,7 +155,7 @@ public class PriceHighlightSettingsTab implements SettingsTab {
     }
 
     private void setupHexBox(SettingsScreen screen, AbstractWidget dummy, PriceHighlightSettings s, Minecraft mc) {
-        dummy.visible = false;
+        dummy.setVisible(false);
         dummy.active = false;
         int width = 150;
         int x = screen.width / 2 + 5;
@@ -165,7 +166,7 @@ public class PriceHighlightSettingsTab implements SettingsTab {
     }
 
     private void setupColorSlider(SettingsScreen screen, AbstractWidget dummy, PriceHighlightSettings s) {
-        dummy.visible = false;
+        dummy.setVisible(false);
         dummy.active = true;
         int width = 150;
         int x = screen.width / 2 + 5;
@@ -175,7 +176,7 @@ public class PriceHighlightSettingsTab implements SettingsTab {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta, int x1, int x2, int y, int w, int h) {
+    public void render(GuiGraphicsExtractor graphics, int x1, int x2, int y, int w, int h) {
         PriceHighlightSettings s = ModConfig.getInstance().getPriceHighlightSettings();
         Minecraft mc = Minecraft.getInstance();
 
@@ -206,18 +207,18 @@ public class PriceHighlightSettingsTab implements SettingsTab {
                                 .getString())) {
                             minPriceBox.setY(widgetY);
                             minPriceBox.setX(widgetX);
-                            minPriceBox.visible = isVisible;
+                            minPriceBox.setVisible(isVisible);
                         } else if (msg.contains(Component.translatable("gui.wynnventory.settings.highlighting.hexCode")
                                 .getString())) {
                             hexBox.setY(widgetY);
                             hexBox.setX(widgetX);
-                            hexBox.visible = isVisible;
+                            hexBox.setVisible(isVisible);
                         } else if (msg.contains(
                                 Component.translatable("gui.wynnventory.settings.highlighting.highlightColor")
                                         .getString())) {
                             slider.setY(widgetY);
                             slider.setX(widgetX);
-                            slider.visible = isVisible;
+                            slider.setVisible(isVisible);
                         }
                     }
                 }
@@ -225,17 +226,17 @@ public class PriceHighlightSettingsTab implements SettingsTab {
         }
     }
 
-    private void drawCustomElements(GuiGraphics graphics, Minecraft mc, PriceHighlightSettings s, int center) {
+    private void drawCustomElements(GuiGraphicsExtractor graphics, Minecraft mc, PriceHighlightSettings s, int center) {
         // Draw labels and other elements only if their respective widgets are visible
         int labelX = center - 155;
 
-        if (minPriceBox.visible) {
+        if (minPriceBox.isVisible()) {
             Component minPriceLabel = Component.translatable("gui.wynnventory.settings.highlighting.colorMinPrice");
-            graphics.drawString(mc.font, minPriceLabel, labelX, minPriceBox.getY() + 6, 0xFFFFFFFF);
+            graphics.text(mc.font, minPriceLabel, labelX, minPriceBox.getY() + 6, 0xFFFFFFFF);
 
             String formattedEmeralds = EmeraldUtils.getFormattedString(s.getColorMinPrice(), false);
             int textWidth = mc.font.width(formattedEmeralds);
-            graphics.drawString(
+            graphics.text(
                     mc.font,
                     Component.literal(formattedEmeralds),
                     minPriceBox.getX() - textWidth - 5,
@@ -243,15 +244,15 @@ public class PriceHighlightSettingsTab implements SettingsTab {
                     0xFF55FF55);
         }
 
-        if (hexBox.visible) {
+        if (hexBox.isVisible()) {
             Component hexCodeLabel = Component.translatable("gui.wynnventory.settings.highlighting.hexCode");
-            graphics.drawString(mc.font, hexCodeLabel, labelX, hexBox.getY() + 6, 0xFFFFFFFF);
+            graphics.text(mc.font, hexCodeLabel, labelX, hexBox.getY() + 6, 0xFFFFFFFF);
         }
 
-        if (slider.visible) {
+        if (slider.isVisible()) {
             Component highlightColorLabel =
                     Component.translatable("gui.wynnventory.settings.highlighting.highlightColor");
-            graphics.drawString(mc.font, highlightColorLabel, labelX, slider.getY() + 6, 0xFFFFFFFF);
+            graphics.text(mc.font, highlightColorLabel, labelX, slider.getY() + 6, 0xFFFFFFFF);
 
             // Preview box for highlight color - placed to the left of the slider
             int previewX = slider.getX() - 25;
@@ -278,10 +279,36 @@ public class PriceHighlightSettingsTab implements SettingsTab {
     }
 
     // EditBox that forwards mouse scroll to the parent list so the screen can scroll while hovering it
+    // and only accepts values matching its filter
     private class ForwardingEditBox extends EditBox {
+        private Predicate<String> filter = val -> true;
+
         public ForwardingEditBox(
                 net.minecraft.client.gui.Font font, int x, int y, int width, int height, Component message) {
             super(font, x, y, width, height, message);
+        }
+
+        public void setFilter(Predicate<String> filter) {
+            this.filter = filter;
+        }
+
+        @Override
+        public void setValue(String value) {
+            if (filter.test(value)) {
+                super.setValue(value);
+            }
+        }
+
+        @Override
+        public void insertText(String text) {
+            String previousValue = getValue();
+            int previousCursor = getCursorPosition();
+            super.insertText(text);
+            if (!filter.test(getValue())) {
+                super.setValue(previousValue);
+                setCursorPosition(previousCursor);
+                setHighlightPos(previousCursor);
+            }
         }
 
         @Override

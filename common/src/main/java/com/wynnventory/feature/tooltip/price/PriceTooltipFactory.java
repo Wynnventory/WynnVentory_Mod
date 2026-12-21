@@ -100,7 +100,7 @@ public final class PriceTooltipFactory {
 
             GearInfo info = e.getKey();
             Component title =
-                    Component.literal(info.name()).withStyle(info.tier().getChatFormatting());
+                    Component.literal(info.name()).withColor(info.tier().getTextColor());
 
             out.add(new PriceSection(title, snap, null, Map.of()));
         }

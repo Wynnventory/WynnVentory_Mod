@@ -9,9 +9,10 @@ import java.util.List;
 import java.util.stream.Collectors;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextColor;
 
 public final class AspectTooltipHelper {
-    private static final ChatFormatting MYTHIC_COLOR = GearTier.MYTHIC.getChatFormatting();
+    private static final TextColor MYTHIC_COLOR = GearTier.MYTHIC.getTextColor();
 
     private AspectTooltipHelper() {}
 
@@ -22,7 +23,8 @@ public final class AspectTooltipHelper {
             return Collections.emptyList();
         }
 
-        Component header = Component.literal("Mythic Aspects").withStyle(MYTHIC_COLOR, ChatFormatting.BOLD);
+        Component header =
+                Component.literal("Mythic Aspects").withColor(MYTHIC_COLOR).withStyle(ChatFormatting.BOLD);
 
         List<Component> bullets = mythics.stream()
                 .map(i -> {

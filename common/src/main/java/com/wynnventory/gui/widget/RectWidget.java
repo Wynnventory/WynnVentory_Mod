@@ -1,6 +1,6 @@
 package com.wynnventory.gui.widget;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.InputWithModifiers;
 
 public class RectWidget extends WynnventoryButton {
@@ -12,7 +12,7 @@ public class RectWidget extends WynnventoryButton {
     }
 
     @Override
-    public void renderContents(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+    protected void extractContents(GuiGraphicsExtractor graphics) {
         graphics.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), color);
     }
 

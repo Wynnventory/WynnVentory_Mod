@@ -10,7 +10,7 @@ import com.wynnventory.util.ItemStackUtils;
 import com.wynnventory.util.RenderUtils;
 import java.util.List;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -19,21 +19,18 @@ import net.neoforged.bus.api.SubscribeEvent;
 
 public class AspectTooltipFeature {
     @SubscribeEvent(priority = EventPriority.LOWEST)
-    public void onTooltipRendered(ItemTooltipRenderEvent.Pre event) {
-        Screen screen = Minecraft.getInstance().screen;
+    public void onTooltipRendered(ItemTooltipRenderEvent event) {
+        Screen screen = Minecraft.getInstance().gui.screen();
         if (screen != null
                 && PartyFinderContainer.matchesTitle(screen.getTitle().getString())) {
+            GuiGraphicsExtractor guiGraphics = event.getGuiGraphics();
             renderPartyFinderAspects(
-                    event.getGuiGraphics(),
-                    event.getMouseX(),
-                    event.getMouseY(),
-                    event.getItemStack(),
-                    event.getTooltips());
+                    guiGraphics, guiGraphics.mouseX(), guiGraphics.mouseY(), event.getItemStack(), event.getTooltips());
         }
     }
 
     private void renderPartyFinderAspects(
-            GuiGraphics guiGraphics, int mouseX, int mouseY, ItemStack stack, List<Component> vanillaLines) {
+            GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, ItemStack stack, List<Component> vanillaLines) {
         StyledText originalName = ItemStackUtils.getWynntilsOriginalName(stack);
         if (originalName == null) return;
 
@@ -41,14 +38,16 @@ public class AspectTooltipFeature {
         RewardPool pool = RewardPool.fromFullName(name);
         if (pool == null || pool.getType() != RewardType.RAID) return;
 
-        RewardService.INSTANCE.getRaidPools().thenAccept(pools -> pools.stream()
-                .filter(p -> p.getRewardPool().equals(pool))
-                .findFirst()
-                .ifPresent(p -> {
-                    List<Component> tooltipLines = AspectTooltipHelper.buildLines(p);
-                    if (tooltipLines.isEmpty()) return;
+        RewardService.INSTANCE
+                .getRaidPools()
+                .thenAccept(pools -> pools.stream()
+                        .filter(p -> p.getRewardPool().equals(pool))
+                        .findFirst()
+                        .ifPresent(p -> {
+                            List<Component> tooltipLines = AspectTooltipHelper.buildLines(p);
+                            if (tooltipLines.isEmpty()) return;
 
-                    RenderUtils.drawTooltip(guiGraphics, mouseX, mouseY, vanillaLines, tooltipLines);
-                }));
+                            RenderUtils.drawTooltip(guiGraphics, mouseX, mouseY, vanillaLines, tooltipLines);
+                        }));
     }
 }

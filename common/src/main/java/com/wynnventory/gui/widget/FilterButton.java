@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.Component;
 
@@ -38,7 +38,7 @@ public class FilterButton extends WynnventoryButton {
     }
 
     @Override
-    public void renderContents(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
+    protected void extractContents(GuiGraphicsExtractor graphics) {
         boolean state = getter.getAsBoolean();
 
         // Render icon
@@ -71,8 +71,8 @@ public class FilterButton extends WynnventoryButton {
                                     List.of(Component.translatable("gui.wynnventory.reward.button.filter", getLabel())),
                                     200),
                             Component::getVisualOrderText),
-                    mouseX,
-                    mouseY);
+                    graphics.mouseX(),
+                    graphics.mouseY());
         }
     }
 

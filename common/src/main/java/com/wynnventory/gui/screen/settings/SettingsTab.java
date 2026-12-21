@@ -3,7 +3,7 @@ package com.wynnventory.gui.screen.settings;
 import com.wynnventory.gui.screen.SettingsScreen;
 import java.util.List;
 import net.minecraft.client.OptionInstance;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.OptionsList;
 
 public interface SettingsTab {
@@ -20,6 +20,5 @@ public interface SettingsTab {
 
     default void initCustomWidgets(SettingsScreen screen, OptionsList list) {}
 
-    default void render(
-            GuiGraphics graphics, int mouseX, int mouseY, float delta, int x1, int x2, int y, int w, int h) {}
+    default void render(GuiGraphicsExtractor graphics, int x1, int x2, int y, int w, int h) {}
 }

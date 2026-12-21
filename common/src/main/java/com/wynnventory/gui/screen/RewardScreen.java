@@ -50,7 +50,7 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.stream.Stream;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -145,7 +145,7 @@ public class RewardScreen extends Screen {
 
     public static void open() {
         Minecraft mc = Minecraft.getInstance();
-        mc.setScreen(new RewardScreen(Component.literal(CONTAINER_TITLE), mc.screen));
+        mc.gui.setScreen(new RewardScreen(Component.literal(CONTAINER_TITLE), mc.gui.screen()));
     }
 
     private boolean isCompactMode() {
@@ -349,8 +349,10 @@ public class RewardScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        super.render(graphics, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
 
         // Render compact column content with scissor clipping
         if (isCompactMode() && !compactClippedWidgets.isEmpty()) {
@@ -358,7 +360,7 @@ public class RewardScreen extends Screen {
             int clipBottom = this.height - BOTTOM_PADDING;
             graphics.enableScissor(0, clipTop, this.width, clipBottom);
             for (WynnventoryButton widget : compactClippedWidgets) {
-                widget.render(graphics, mouseX, mouseY, delta);
+                widget.extractRenderState(graphics);
             }
             graphics.disableScissor();
         }
@@ -442,14 +444,16 @@ public class RewardScreen extends Screen {
 
     @Override
     public void onClose() {
-        this.minecraft.setScreen(this.parent);
+        this.minecraft.gui.setScreen(this.parent);
     }
 
     private void loadGuideItems() {
-        addStacks(Models.Gear.getAllGearInfos().map(GuideGearItemStack::new).toList(), s -> s.getGearInfo()
-                .name());
-        addStacks(Models.Rewards.getAllTomeInfos().map(GuideTomeItemStack::new).toList(), s -> s.getTomeInfo()
-                .name());
+        addStacks(
+                Models.Gear.getAllGearInfos().map(GuideGearItemStack::new).toList(),
+                s -> s.getGearInfo().name());
+        addStacks(
+                Models.Rewards.getAllTomeInfos().map(GuideTomeItemStack::new).toList(),
+                s -> s.getTomeInfo().name());
         addStacks(
                 Models.Rewards.getAllCharmInfos().map(GuideCharmItemStack::new).toList(),
                 s -> s.getCharmInfo().name());
@@ -580,8 +584,9 @@ public class RewardScreen extends Screen {
     }
 
     private void createItemButtons(int startX, int startY, RewardPool pool, int totalWidth, double poolScale) {
-        RewardService.INSTANCE.getItems(pool).thenAccept(items -> Minecraft.getInstance()
-                .execute(() -> {
+        RewardService.INSTANCE
+                .getItems(pool)
+                .thenAccept(items -> Minecraft.getInstance().execute(() -> {
                     if (getActivePools().stream().noneMatch(p -> p == pool)) return;
 
                     List<SimpleItem> filteredItems = items.stream()
@@ -698,7 +703,6 @@ public class RewardScreen extends Screen {
             case GearTier.LEGENDARY -> s.isShowLegendary();
             case GearTier.RARE -> s.isShowRare();
             case GearTier.UNIQUE -> s.isShowUnique();
-            case GearTier.SET -> s.isShowSet();
             default -> s.isShowCommon();
         };
     }
@@ -737,12 +741,11 @@ public class RewardScreen extends Screen {
 
     private GuideItemStack getGuideItemStack(SimpleItem item) {
         if (item instanceof SimpleTierItem s) {
-            String suffix =
-                    switch (s.getItemTypeEnum()) {
-                        case POWDER -> " " + s.getTier();
-                        case AMPLIFIER -> " " + MathUtils.toRoman(s.getTier());
-                        default -> "";
-                    };
+            String suffix = switch (s.getItemTypeEnum()) {
+                case POWDER -> " " + s.getTier();
+                case AMPLIFIER -> " " + MathUtils.toRoman(s.getTier());
+                default -> "";
+            };
             if (!suffix.isEmpty()) {
                 return wynnItemsByName.get(s.getName() + suffix);
             }
@@ -772,8 +775,9 @@ public class RewardScreen extends Screen {
         Map<RewardPool, List<SimpleItem>> itemsByPool = new EnumMap<>(RewardPool.class);
 
         for (RewardPool pool : pools) {
-            RewardService.INSTANCE.getItems(pool).whenComplete((items, ex) -> Minecraft.getInstance()
-                    .execute(() -> {
+            RewardService.INSTANCE
+                    .getItems(pool)
+                    .whenComplete((items, ex) -> Minecraft.getInstance().execute(() -> {
                         if (ex != null) {
                             itemsByPool.put(pool, List.of());
                         } else {
@@ -1021,8 +1025,9 @@ public class RewardScreen extends Screen {
     private void createCompactColumn(int x, int topY, int colWidth, RewardPool pool) {
         int scrollOffset = compactScrollOffsets.getOrDefault(pool, 0);
 
-        RewardService.INSTANCE.getItems(pool).thenAccept(items -> Minecraft.getInstance()
-                .execute(() -> {
+        RewardService.INSTANCE
+                .getItems(pool)
+                .thenAccept(items -> Minecraft.getInstance().execute(() -> {
                     if (getActivePools().stream().noneMatch(p -> p == pool)) return;
 
                     List<SimpleItem> filtered = items.stream()

@@ -7,12 +7,12 @@ import com.wynnventory.events.TrademarketTooltipRenderedEvent;
 import com.wynnventory.model.container.Container;
 import com.wynnventory.model.container.RaidLobbyContainer;
 import com.wynnventory.model.container.TrademarketContainer;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.inventory.Slot;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -22,9 +22,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(AbstractContainerScreen.class)
 public abstract class AbstractContainerScreenMixin extends Screen {
-    @Shadow
-    protected Slot hoveredSlot;
-
     @Shadow
     protected int leftPos;
 
@@ -38,15 +35,19 @@ public abstract class AbstractContainerScreenMixin extends Screen {
         super(component);
     }
 
-    @Inject(method = "renderTooltip(Lnet/minecraft/client/gui/GuiGraphics;II)V", at = @At("RETURN"))
-    private void renderTooltip(GuiGraphics guiGraphics, int mouseX, int mouseY, CallbackInfo ci) {
-        if (hoveredSlot == null || hoveredSlot.getItem().isEmpty()) return;
+    @Shadow
+    protected abstract SlotWidget getHoveredSlot();
+
+    @Inject(method = "extractContents(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", at = @At("RETURN"))
+    private void extractContents(GuiGraphicsExtractor guiGraphics, CallbackInfo ci) {
+        SlotWidget hoveredSlot = getHoveredSlot();
+        if (hoveredSlot == null || hoveredSlot.slot().getItem().isEmpty()) return;
 
         Container container = Container.current();
         if (container == null) return;
 
         if (TrademarketContainer.matchesTitle(container.title()))
-            WynnventoryMod.postEvent(new TrademarketTooltipRenderedEvent(hoveredSlot));
+            WynnventoryMod.postEvent(new TrademarketTooltipRenderedEvent(hoveredSlot.slot()));
     }
 
     @Inject(method = "keyPressed(Lnet/minecraft/client/input/KeyEvent;)Z", at = @At("HEAD"), cancellable = true)
