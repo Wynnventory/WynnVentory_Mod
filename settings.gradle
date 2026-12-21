@@ -10,5 +10,6 @@ pluginManagement {
 rootProject.name = 'wynnventory'
 
 include 'common'
-include 'fabric'
-include 'neoforge'
+providers.gradleProperty('enabled_platforms').get().split(',').each {
+    include it.trim()
+}

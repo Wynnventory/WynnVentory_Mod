@@ -60,12 +60,10 @@ def generateKeyDat = tasks.register("generateKeyDat") {
 
 // Ensure key generation happens before resources are processed
 // We use evaluationDependsOn to ensure subprojects are available
-evaluationDependsOn(":fabric")
-evaluationDependsOn(":neoforge")
+rootProject.enabled_platforms.split(',').each { platform ->
+    evaluationDependsOn(":${platform.trim()}")
 
-project(":fabric").tasks.named("processResources") {
-    dependsOn(generateKeyDat)
-}
-project(":neoforge").tasks.named("processResources") {
-    dependsOn(generateKeyDat)
+    project(":${platform.trim()}").tasks.named("processResources") {
+        dependsOn(generateKeyDat)
+    }
 }
