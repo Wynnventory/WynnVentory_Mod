@@ -25,6 +25,9 @@ public class SimpleGearItem extends SimpleItem {
     private boolean unidentified;
     private int rerollCount;
     private Optional<ShinyStat> shinyStat = Optional.empty();
+    /** Set for pool items: the API says that they are shiny, but not which stat they track. */
+    private boolean markedShiny;
+
     private float overallRollPercentage;
     private final List<ItemStat> actualStatsWithPercentage = new ArrayList<>();
 
@@ -144,7 +147,13 @@ public class SimpleGearItem extends SimpleItem {
     }
 
     public boolean isShiny() {
-        return shinyStat.isPresent();
+        return markedShiny || shinyStat.isPresent();
+    }
+
+    /** Marks an item as shiny whose shiny stat is not known. */
+    public SimpleGearItem markShiny(boolean shiny) {
+        this.markedShiny = shiny;
+        return this;
     }
 
     private List<ItemStat> getSortedStats() {
@@ -160,6 +169,7 @@ public class SimpleGearItem extends SimpleItem {
 
         if (o instanceof SimpleGearItem other) {
             return unidentified == other.unidentified
+                    && isShiny() == other.isShiny()
                     && rerollCount == other.rerollCount
                     //                    && overallRollPercentage == other.overallRollPercentage
                     //                    && Objects.equals(actualStatsWithPercentage, other.actualStatsWithPercentage)

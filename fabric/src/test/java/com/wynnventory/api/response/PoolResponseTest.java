@@ -3,6 +3,7 @@ package com.wynnventory.api.response;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -78,6 +79,22 @@ public class PoolResponseTest {
         assertEquals(
                 "raidsCompleted", gear.getShinyStat().orElseThrow().statType().key());
         assertEquals("bow", gear.getIcon().getValue());
+    }
+
+    @Test
+    void gearIsShinyFromTheFlagAlone() throws Exception {
+        // Official pools say that an item is shiny, but not which stat it tracks.
+        PoolItem shiny =
+                MAPPER.readValue("{\"name\":\"Weathered\",\"item_type\":\"gear\",\"shiny\":true}", PoolItem.class);
+        SimpleGearItem gear = assertInstanceOf(SimpleGearItem.class, shiny.toSimpleItem());
+        assertTrue(gear.isShiny());
+        assertEquals(Optional.empty(), gear.getShinyStat());
+
+        PoolItem plain =
+                MAPPER.readValue("{\"name\":\"Weathered\",\"item_type\":\"gear\",\"shiny\":false}", PoolItem.class);
+        SimpleGearItem plainGear = assertInstanceOf(SimpleGearItem.class, plain.toSimpleItem());
+        assertFalse(plainGear.isShiny());
+        assertNotEquals(gear, plainGear);
     }
 
     @Test

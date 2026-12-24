@@ -40,7 +40,8 @@ public record PoolItem(
 
         return switch (type) {
             case GEAR, CHARM ->
-                new SimpleGearItem(name, gearTier, type, subtype, icon, amount, false, 0, shinyStat, 0f, List.of());
+                new SimpleGearItem(name, gearTier, type, subtype, icon, amount, false, 0, shinyStat, 0f, List.of())
+                        .markShiny(shiny);
             case INGREDIENT, MATERIAL, POWDER, AMPLIFIER, MOUNT, EMERALD_POUCH ->
                 new SimpleTierItem(name, gearTier, type, subtype, icon, amount, tier == null ? 0 : tier);
             default -> new SimpleItem(name, gearTier, type, subtype, icon, amount);
