@@ -6,6 +6,8 @@ public enum RewardPool {
     // --- Lootruns ---
     CANYON_OF_THE_LOST(
             RewardType.LOOTRUN, "COTL", "Canyon of the Lost", Pattern.compile("\uDAFF\uDFF2\uE00A\uDAFF\uDF6F\uF006")),
+    // The preview screen's title glyph is not known, so this pool is only filled from the API.
+    CANYON_OF_THE_LOST_NORTH(RewardType.LOOTRUN, "COTL North", "Canyon of the Lost (North)", null),
     CORKUS(RewardType.LOOTRUN, "Corkus", "Corkus", Pattern.compile("\uDAFF\uDFF2\uE00A\uDAFF\uDF6F\uF007")),
     MOLTEN_HEIGHTS(
             RewardType.LOOTRUN,
@@ -69,7 +71,7 @@ public enum RewardPool {
         if (title == null) return null;
 
         for (RewardPool pool : values()) {
-            if (pool.screenTitle.matcher(title).find()) {
+            if (pool.screenTitle != null && pool.screenTitle.matcher(title).find()) {
                 return pool;
             }
         }
