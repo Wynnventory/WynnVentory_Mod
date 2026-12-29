@@ -57,6 +57,10 @@ public class SimpleItemTypeTest {
         assertEquals("emerald_pouch", SimpleItemType.EMERALD_POUCH.getApiLabel());
         assertEquals("gathering_tool", SimpleItemType.GATHERING_TOOL.getApiLabel());
         assertEquals("emerald", SimpleItemType.EMERALD_ITEM.getApiLabel());
+        assertEquals("ability_shard", SimpleItemType.ABILITY_SHARD.getApiLabel());
+        assertEquals("ingredient_bag", SimpleItemType.INGREDIENT_BAG.getApiLabel());
+        assertEquals("mount_food", SimpleItemType.MOUNT_FOOD.getApiLabel());
+        assertEquals("trinket", SimpleItemType.TRINKET.getApiLabel());
         assertEquals(SimpleItemType.ASPECT, SimpleItemType.fromApiLabel("aspect"));
         assertEquals(SimpleItemType.CHARM, SimpleItemType.fromApiLabel("charm"));
     }

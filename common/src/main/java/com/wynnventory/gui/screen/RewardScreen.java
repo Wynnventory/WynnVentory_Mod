@@ -21,12 +21,14 @@ import com.wynnventory.core.WynnventoryMod;
 import com.wynnventory.core.config.ModConfig;
 import com.wynnventory.core.config.settings.RewardLayoutMode;
 import com.wynnventory.core.config.settings.RewardScreenSettings;
+import com.wynnventory.gui.RewardIcon;
 import com.wynnventory.gui.Sprite;
 import com.wynnventory.gui.widget.FilterButton;
 import com.wynnventory.gui.widget.ImageButton;
 import com.wynnventory.gui.widget.ImageWidget;
 import com.wynnventory.gui.widget.ItemButton;
 import com.wynnventory.gui.widget.RectWidget;
+import com.wynnventory.gui.widget.RewardIconButton;
 import com.wynnventory.gui.widget.TextWidget;
 import com.wynnventory.gui.widget.WynnventoryButton;
 import com.wynnventory.model.item.simple.SimpleItem;
@@ -62,7 +64,7 @@ public class RewardScreen extends Screen {
     private static RewardType activeType = RewardType.LOOTRUN;
     private static final Map<String, GuideItemStack> wynnItemsByName = new HashMap<>();
 
-    private final List<ItemButton<GuideItemStack>> itemWidgets = new ArrayList<>();
+    private final List<WynnventoryButton> itemWidgets = new ArrayList<>();
     private final List<WynnventoryButton> compactClippedWidgets = new ArrayList<>();
     private int compactHeaderHeight = 12;
 
@@ -365,7 +367,7 @@ public class RewardScreen extends Screen {
             graphics.disableScissor();
         }
 
-        for (ItemButton<GuideItemStack> widget : itemWidgets) {
+        for (WynnventoryButton widget : itemWidgets) {
             if (widget.isHovered()) {
                 // In compact mode, suppress tooltips outside the clipped region
                 if (isCompactMode()) {
@@ -373,7 +375,11 @@ public class RewardScreen extends Screen {
                     int clipBottom = this.height - BOTTOM_PADDING;
                     if (mouseY < clipTop || mouseY >= clipBottom) continue;
                 }
-                graphics.setTooltipForNextFrame(this.font, widget.getItemStack(), mouseX, mouseY);
+                if (widget instanceof ItemButton<?> itemButton) {
+                    graphics.setTooltipForNextFrame(this.font, itemButton.getItemStack(), mouseX, mouseY);
+                } else if (widget instanceof RewardIconButton iconButton) {
+                    graphics.setTooltipForNextFrame(iconButton.getTooltipLines(), mouseX, mouseY);
+                }
             }
         }
     }
@@ -591,10 +597,7 @@ public class RewardScreen extends Screen {
 
                     List<SimpleItem> filteredItems = items.stream()
                             .filter(this::matchesFilters)
-                            .filter(item -> {
-                                GuideItemStack stack = getGuideItemStack(item);
-                                return stack != null && !stack.isEmpty();
-                            })
+                            .filter(this::isDisplayable)
                             .toList();
 
                     List<SectionData> sections = buildSections(filteredItems);
@@ -663,8 +666,7 @@ public class RewardScreen extends Screen {
                 y = headerY + headerH + (row - 1) * middleH + (middleH - itemSize) / 2 + 2;
             }
 
-            GuideItemStack stack = getGuideItemStack(item);
-            ItemButton<GuideItemStack> button = new ItemButton<>(x, y, itemSize, itemSize, stack, item);
+            WynnventoryButton button = createRewardButton(x, y, itemSize, item);
             this.addRenderableWidget(button);
             itemWidgets.add(button);
         }
@@ -739,6 +741,21 @@ public class RewardScreen extends Screen {
         return getCurrentColumns(this.globalPoolScale);
     }
 
+    private boolean isDisplayable(SimpleItem item) {
+        if (RewardIcon.of(item) != null) return true;
+
+        GuideItemStack stack = getGuideItemStack(item);
+        return stack != null && !stack.isEmpty();
+    }
+
+    /** Only call this for items that are {@link #isDisplayable displayable}. */
+    private WynnventoryButton createRewardButton(int x, int y, int size, SimpleItem item) {
+        RewardIcon icon = RewardIcon.of(item);
+        if (icon != null) return new RewardIconButton(x, y, size, size, icon, item);
+
+        return new ItemButton<>(x, y, size, size, getGuideItemStack(item), item);
+    }
+
     private GuideItemStack getGuideItemStack(SimpleItem item) {
         if (item instanceof SimpleTierItem s) {
             String suffix = switch (s.getItemTypeEnum()) {
@@ -784,10 +801,7 @@ public class RewardScreen extends Screen {
                             // Apply current filters so scaling matches visible content
                             List<SimpleItem> forScaling = items.stream()
                                     .filter(this::matchesFilters)
-                                    .filter(it -> {
-                                        GuideItemStack stack = getGuideItemStack(it);
-                                        return stack != null && !stack.isEmpty();
-                                    })
+                                    .filter(this::isDisplayable)
                                     .toList();
                             itemsByPool.put(pool, forScaling);
                         }
@@ -1032,10 +1046,7 @@ public class RewardScreen extends Screen {
 
                     List<SimpleItem> filtered = items.stream()
                             .filter(this::matchesFilters)
-                            .filter(item -> {
-                                GuideItemStack stack = getGuideItemStack(item);
-                                return stack != null && !stack.isEmpty();
-                            })
+                            .filter(this::isDisplayable)
                             .toList();
 
                     List<SectionData> sections = buildSections(filtered);
@@ -1085,13 +1096,9 @@ public class RewardScreen extends Screen {
                 int itemY = currentY + row * COMPACT_ITEM_PITCH;
 
                 if (itemY + COMPACT_ITEM_SIZE > viewportTop && itemY < viewportBottom) {
-                    GuideItemStack stack = getGuideItemStack(sd.items.get(i));
-                    if (stack != null) {
-                        ItemButton<GuideItemStack> button = new ItemButton<>(
-                                itemX, itemY, COMPACT_ITEM_SIZE, COMPACT_ITEM_SIZE, stack, sd.items.get(i));
-                        addCompactContentWidget(button);
-                        itemWidgets.add(button);
-                    }
+                    WynnventoryButton button = createRewardButton(itemX, itemY, COMPACT_ITEM_SIZE, sd.items.get(i));
+                    addCompactContentWidget(button);
+                    itemWidgets.add(button);
                 }
             }
             currentY += rows * COMPACT_ITEM_PITCH + 2;

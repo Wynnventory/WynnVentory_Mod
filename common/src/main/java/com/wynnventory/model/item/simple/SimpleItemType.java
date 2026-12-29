@@ -11,6 +11,8 @@ public enum SimpleItemType {
     TOME("TomeItem", "tome", false, "tome"),
     WARD("WardItem", "ward", true, "ward"),
     GATHERING_TOOL("GatheringToolItem", "gathering_tool", true, "tool"),
+    ABILITY_SHARD("AbilityShardItem", "ability_shard", false, "misc"),
+    TRINKET("TrinketItem", "trinket", false, "misc"),
 
     // SimpleTierItems
     INGREDIENT("IngredientItem", "ingredient", true, "ingredient"),
@@ -19,6 +21,8 @@ public enum SimpleItemType {
     AMPLIFIER("AmplifierItem", "amplifier", true, "augment"),
     MOUNT("MountItem", "mount", true, "mount"),
     EMERALD_POUCH("EmeraldPouchItem", "emerald_pouch", true, "pouch"),
+    INGREDIENT_BAG("IngredientBagItem", "ingredient_bag", false, "pouch"),
+    MOUNT_FOOD("MountFoodItem", "mount_food", false, "mount"),
 
     // SimpleGearItems
     GEAR("GearItem", "gear", true, "gear"),

@@ -25,6 +25,13 @@ public final class ApiConfig {
         return WynnventoryMod.isBeta() ? DEV_URI : PROD_URI;
     }
 
+    /** Whether a request goes to the Wynnventory API itself, the only place the Wynnventory key may be sent to. */
+    public static boolean isWynnventoryApi(URI uri) {
+        URI base = baseUri();
+        return base.getScheme().equalsIgnoreCase(uri.getScheme())
+                && base.getHost().equalsIgnoreCase(uri.getHost());
+    }
+
     public static String getWynnventoryApiKey() {
         if (apiKey != null) return apiKey;
 
