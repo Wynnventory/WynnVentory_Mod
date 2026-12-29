@@ -30,10 +30,7 @@ public class HttpUtils {
         HttpRequest request;
         try {
             WynnventoryMod.logDebug("Sending payload: {}", serialize(payload));
-            request = baseRequest(uri)
-                    .header("Content-Type", "application/json")
-                    .POST(HttpRequest.BodyPublishers.ofString(serialize(payload)))
-                    .build();
+            request = buildPostRequest(uri, payload);
         } catch (Exception e) {
             WynnventoryMod.logError("Failed to create POST request for endpoint '{}': {}", uri, e.getMessage());
             return CompletableFuture.completedFuture(null);
@@ -99,9 +96,19 @@ public class HttpUtils {
         return URI.create(base + (base.contains("?") ? "&" : "?") + query);
     }
 
+    static HttpRequest buildPostRequest(URI uri, Object payload) {
+        return baseRequest(uri)
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(serialize(payload)))
+                .build();
+    }
+
+    /** Adds the Wynnventory key only for the Wynnventory API, so third parties such as Modrinth never receive it. */
     private static HttpRequest.Builder baseRequest(URI uri) {
-        String key = ApiConfig.getWynnventoryApiKey();
-        return request(uri).header("Authorization", "Api-Key " + key);
+        HttpRequest.Builder builder = request(uri);
+        if (!ApiConfig.isWynnventoryApi(uri)) return builder;
+
+        return builder.header("Authorization", "Api-Key " + ApiConfig.getWynnventoryApiKey());
     }
 
     private static HttpRequest.Builder request(URI uri) {
