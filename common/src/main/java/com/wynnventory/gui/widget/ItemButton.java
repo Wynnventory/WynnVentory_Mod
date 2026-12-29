@@ -20,7 +20,6 @@ import com.wynntils.utils.MathUtils;
 import com.wynntils.utils.colors.CommonColors;
 import com.wynntils.utils.colors.CustomColor;
 import com.wynntils.utils.mc.KeyboardUtils;
-import com.wynntils.utils.render.FontRenderer;
 import com.wynntils.utils.render.RenderUtils;
 import com.wynntils.utils.render.Texture;
 import com.wynntils.utils.render.type.HorizontalAlignment;
@@ -169,30 +168,6 @@ public class ItemButton<T extends GuideItemStack> extends WynnventoryButton {
 
     private void renderText(GuiGraphicsExtractor g, String text, CustomColor color, TextShadow shadow) {
         renderText(g, text, color, HorizontalAlignment.LEFT, VerticalAlignment.TOP, shadow);
-    }
-
-    private void renderText(
-            GuiGraphicsExtractor g,
-            String text,
-            CustomColor color,
-            HorizontalAlignment hAlign,
-            VerticalAlignment vAlign,
-            TextShadow shadow) {
-        float scale = width / 16f;
-        FontRenderer.getInstance()
-                .renderAlignedTextInBox(
-                        g,
-                        StyledText.fromString(text),
-                        getX(),
-                        (float) getX() + getWidth(),
-                        getY(),
-                        (float) getY() + getHeight(),
-                        0,
-                        color,
-                        hAlign,
-                        vAlign,
-                        shadow,
-                        scale);
     }
 
     public T getItemStack() {

@@ -109,6 +109,28 @@ public class PoolResponseTest {
     }
 
     @Test
+    void officialRewardsWithoutAGuideItemAreKept() throws Exception {
+        PoolItem bag = MAPPER.readValue(
+                "{\"name\":\"Orphion Ingredient Bag\",\"amount\":2,\"rarity\":\"common\","
+                        + "\"item_type\":\"ingredient_bag\",\"subtype\":\"ingredientbag\",\"tier\":2,\"shiny\":false,"
+                        + "\"icon\":{\"format\":\"attribute\",\"value\":\"pouch.crafterPacked\"}}",
+                PoolItem.class);
+        SimpleTierItem mappedBag = assertInstanceOf(SimpleTierItem.class, bag.toSimpleItem());
+        assertEquals(SimpleItemType.INGREDIENT_BAG, mappedBag.getItemTypeEnum());
+        assertEquals(2, mappedBag.getTier());
+
+        PoolItem food = MAPPER.readValue(
+                "{\"name\":\"Golden Blend\",\"item_type\":\"mount_food\",\"tier\":null}", PoolItem.class);
+        assertEquals(
+                0, assertInstanceOf(SimpleTierItem.class, food.toSimpleItem()).getTier());
+
+        for (String label : List.of("ability_shard", "trinket")) {
+            PoolItem item = MAPPER.readValue("{\"name\":\"X\",\"item_type\":\"" + label + "\"}", PoolItem.class);
+            assertEquals(label, item.toSimpleItem().getItemTypeEnum().getApiLabel());
+        }
+    }
+
+    @Test
     void otherTypesBecomePlainItemsAndUnknownFieldsAreIgnored() throws Exception {
         SimpleItem mapped = item(2).toSimpleItem();
         assertEquals(SimpleItem.class, mapped.getClass());
